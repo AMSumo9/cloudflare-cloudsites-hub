@@ -1,0 +1,31 @@
+name: Matching wording
+
+# Fails when a page says the site matches, pairs or routes people to a provider.
+# Runs on every push (the 0006 hub writer pushes one property per commit) and on
+# every pull request. Read-only: no secrets, no deploy.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  matching-wording:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /public/**/*.html
+            /public/**/*.txt
+      - name: Test the wording check
+        run: node --test scripts/check-matching-wording.test.mjs
+      - name: Check published pages for matching wording
+        run: node scripts/check-matching-wording.mjs public
